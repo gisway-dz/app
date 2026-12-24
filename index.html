@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GISway</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F1F2F5;color:#0D0D0D;font:600 18px/1.7 system-ui,sans-serif;text-align:center}
+main{padding:24px}
+h1{font-size:30px;margin:0 0 6px}
+a{display:inline-block;margin-top:18px;padding:16px 30px;border-radius:24px;background:#C0F11C;color:#0D0D0D;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>GISway</h1>
+<p id="text">لحظة… · Un instant…</p>
+<a id="link" hidden></a>
+</main>
+<script>
+(function () {
+  var text = document.getElementById("text"), link = document.getElementById("link");
+  function show(words, label, address) { text.innerHTML = words; link.textContent = label; link.href = address; link.hidden = false; }
+  var asked = new URLSearchParams(location.search), school = asked.get("s");
+  if (!school) {
+    show("طرق أكثر أمانًا<br>Des routes plus sûres", "تنزيل التطبيق · Télécharger", "https://github.com/gisway-dz/app/releases/download/app/gisway.apk");
+    return;
+  }
+  fetch("server.json", { cache: "no-store" }).then(function (answer) { return answer.json(); }).then(function (file) {
+    if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(file.server)) throw new Error("address");
+    var page = file.server.replace(/\/$/, "");
+    if (asked.get("lat") && asked.get("lng")) {
+      page += "/school/" + encodeURIComponent(school) + "?" + new URLSearchParams({ lat: asked.get("lat"), lng: asked.get("lng"), name: asked.get("name") || "" });
+    } else page += "/s/" + encodeURIComponent(school);
+    location.replace(page);
+  }).catch(function () {
+    show("تعذّر فتح الصفحة. حاول مجددًا.<br>Page indisponible. Réessayez.", "إعادة المحاولة · Réessayer", location.href);
+  });
+})();
+</script>
+</body>
+</html>
